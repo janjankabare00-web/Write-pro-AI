@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WritePro AI - Free Professional Writing Assistant</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #4361ee;
+            --primary-dark: #3a56d4;
+            --secondary: #7209b7;
+            --accent: #f72585;
+            --success: #4cc9f0;
+            --warning: #ffbe0b;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --gray: #6c757d;
+            --light-gray: #e9ecef;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            color: var(--dark);
+            line-height: 1.6;
+            min-height: 100vh;
+            padding-bottom: 40px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            text-align: center;
+            padding: 30px 0;
+            margin-bottom: 30px;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+        
+        .logo-icon {
+            font-size: 42px;
+            color: var(--primary);
+        }
+        
+        .logo-text {
+            font-size: 36px;
+            font-weight: 800;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .tagline {
+            font-size: 18px;
+            color: var(--gray);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        
+        .tools-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+        
+        .tool-card {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            transition: transform 0.3s;
+        }
+        
+        .tool-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .tool-header {
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 20px;
+            text-align: center;
+            font-size: 20px;
+            font-weight: 600;
+        }
+        
+        .tool-body {
+            padding: 25px;
+        }
+        
+        .tool-description {
+            color: var(--gray);
+            margin-bottom: 20px;
+            min-height: 60px;
+        }
+        
+        .tool-features {
+            margin-bottom: 20px;
+        }
+        
+        .feature-list {
+            list-style-type: none;
+        }
+        
+        .feature-list li {
+            padding: 8px 0;
+            border-bottom: 1px solid var(--light-gray);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .feature-list li:last-child {
+            border-bottom: none;
+        }
+        
+        .feature-icon {
+            color: var(--primary);
+        }
+        
+        .tool-action {
+            text-align: center;
+        }
+        
+        .btn {
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 30px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.3s, box-shadow 0.3s;
+            display: inline-block;
+            text-decoration: none;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(67, 97, 238, 0.4);
+        }
+        
+        .editor-container {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            margin-bottom: 40px;
+            display: none;
+        }
+        
+        .editor-container.active {
+            display: block;
+        }
+        
+        .editor-header {
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .editor-title {
+            font-size: 20px;
+            font-weight: 600;
+        }
+        
+        .editor-close {
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+        }
+        
+        .editor-body {
+            padding: 25px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+        }
+        
+        @media (max-width: 768px) {
+            .editor-body {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .input-section, .output-section {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .section-title {
+            font-weight: 600;
+            color: var(--primary-dark);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .option-group {
+            margin-bottom: 15px;
+        }
+        
+        .option-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--primary-dark);
+        }
+        
+        .option-input, .option-select, .option-textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--light-gray);
+            border-radius: 8px;
+            font-size: 16px;
+        }
+        
+        .option-textarea {
+            min-height: 150px;
+            resize: vertical;
+        }
+        
+        .style-options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .style-option {
+            padding: 8px 15px;
+            background: var(--light);
+            border: 1px solid var(--light-gray);
+            border-radius: 30px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .style-option:hover {
+            border-color: var(--primary);
+        }
+        
+        .style-option.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+        
+        .output-area {
+            background: var(--light);
+            border: 1px solid var(--light-gray);
+            border-radius: 8px;
+            padding: 15px;
+            min-height: 300px;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 20px;
+        }
+        
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+        
+        .feature-card {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            text-align: center;
+            transition: transform 0.3s;
+        }
+        
+        .feature-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .feature-icon {
+            font-size: 40px;
+            color: var(--primary);
+            margin-bottom: 15px;
+        }
+        
+        .feature-title {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: var(--primary-dark);
+        }
+        
+        .feature-desc {
+            color: var(--gray);
+        }
+        
+        footer {
+            text-align: center;
+            color: var(--gray);
+            margin-top: 40px;
+        }
+        
+        .toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 15px;
+            padding: 10px;
+            background: var(--light);
+            border-radius: 8px;
+        }
+        
+        .toolbar-button {
+            padding: 8px 12px;
+            background: white;
+            border: 1px solid var(--light-gray);
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .toolbar-button:hover {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .language-selector {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .tone-selector {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .tone-option {
+            padding: 8px 15px;
+            background: white;
+            border: 1px solid var(--light-gray);
+            border-radius: 30px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .tone-option:hover {
+            border-color: var(--primary);
+        }
+        
+        .tone-option.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">
+                <i class="fas fa-feather-alt logo-icon"></i>
+                <div class="logo-text">WritePro AI</div>
+            </div>
+            <p class="tagline">Free AI-powered writing tools for professional emails, CVs, cover letters, and more</p>
+        </header>
+        
+        <div class="tools-container">
+            <div class="tool-card">
+                <div class="tool-header">
+                    <i class="fas fa-envelope"></i> Email Writer
+                </div>
+                <div class="tool-body">
+                    <p class="tool-description">Create professional emails for any purpose with AI assistance.</p>
+                    <div class="tool-features">
+                        <ul class="feature-list">
+                            <li><i class="fas fa-check feature-icon"></i> Multiple tone options</li>
+                            <li><i class="fas fa-check feature-icon"></i> Formal & casual templates</li>
+                            <li><i class="fas fa-check feature-icon"></i> Grammar correction</li>
+                            <li><i class="fas fa-check feature-icon"></i> Multi-language support</li>
+                        </ul>
+                    </div>
+                    <div class="tool-action">
+                        <button class="btn" data-tool="email-writer">Use Email Writer</button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="tool-card">
+                <div class="tool-header">
+                    <i class="fas fa-reply"></i> Email Reply Writer
+                </div>
+                <div class="tool-body">
+                    <p class="tool-description">Craft perfect responses to incoming emails with AI suggestions.</p>
+                    <div class="tool-features">
+                        <ul class="feature-list">
+                            <li><i class="fas fa-check feature-icon"></i> Context-aware replies</li>
+                            <li><i class="fas fa-check feature-icon"></i> Tone matching</li>
+                            <li><i class="fas fa-check feature-icon"></i> Quick response templates</li>
+                            <li><i class="fas fa-check feature-icon"></i> Emotion adjustment</li>
+                        </ul>
+                    </div>
+                    <div class="tool-action">
+                        <button class="btn" data-tool="email-reply">Use Reply Writer</button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="tool-card">
+                <div class="tool-header">
+                    <i class="fas fa-file-alt"></i> CV Writer
+                </div>
+                <div class="tool-body">
+                    <p class="tool-description">Create professional CVs that stand out to employers.</p>
+                    <div class="tool-features">
+                        <ul class="feature-list">
+                            <li><i class="fas fa-check feature-icon"></i> ATS-friendly templates</li>
+                            <li><i class="fas fa-check feature-icon"></i> Skill-based suggestions</li>
+                            <li><i class="fas fa-check feature-icon"></i> Industry-specific keywords</li>
+                            <li><i class="fas fa-check feature-icon"></i> Export to PDF/DOCX</li>
+                        </ul>
+                    </div>
+                    <div class="tool-action">
+                        <button class="btn" data-tool="cv-writer">Use CV Writer</button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="tool-card">
+                <div class="tool-header">
+                    <i class="fas fa-pen-fancy"></i> Cover Letter Writer
+                </div>
+                <div class="tool-body">
+                    <p class="tool-description">Write compelling cover letters tailored to specific jobs.</p>
+                    <div class="tool-features">
+                        <ul class="feature-list">
+                            <li><i class="fas fa-check feature-icon"></i> Job-specific customization</li>
+                            <li><i class="fas fa-check feature-icon"></i> Company research integration</li>
+                            <li><i class="fas fa-check feature-icon"></i> Achievement highlighting</li>
+                            <li><i class="fas fa-check feature-icon"></i> Multiple format options</li>
+                        </ul>
+                    </div>
+                    <div class="tool-action">
+                        <button class="btn" data-tool="cover-letter">Use Cover Letter Writer</button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="tool-card">
+                <div class="tool-header">
+                    <i class="fas fa-briefcase"></i> Formal Application Writer
+                </div>
+                <div class="tool-body">
+                    <p class="tool-description">Create professional applications for grants, proposals, and more.</p>
+                    <div class="tool-features">
+                        <ul class="feature-list">
+                            <li><i class="fas fa-check feature-icon"></i> Structured templates</li>
+                            <li><i class="fas fa-check feature-icon"></i> Legal terminology database</li>
+                            <li><i class="fas fa-check feature-icon"></i> Requirement checklist</li>
+                            <li><i class="fas fa-check feature-icon"></i> Compliance verification</li>
+                        </ul>
+                    </div>
+                    <div class="tool-action">
+                        <button class="btn" data-tool="formal-application">Use Application Writer</button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="tool-card">
+                <div class="tool-header">
+                    <i class="fas fa-file-contract"></i> Document Editor
+                </div>
+                <div class="tool-body">
+                    <p class="tool-description">Full-featured editor for DOCX, PDF, and other document formats.</p>
+                    <div class="tool-features">
+                        <ul class="feature-list">
+                            <li><i class="fas fa-check feature-icon"></i> MS Word-like interface</li>
+                            <li><i class="fas fa-check feature-icon"></i> PDF import/export</li>
+                            <li><i class="fas fa-check feature-icon"></i> Real-time collaboration</li>
+                            <li><i class="fas fa-check feature-icon"></i> Cloud auto-save</li>
+                        </ul>
+                    </div>
+                    <div class="tool-action">
+                        <button class="btn" data-tool="document-editor">Use Document Editor</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Email Writer Editor -->
+        <div class="editor-container" id="email-writer-editor">
+            <div class="editor-header">
+                <div class="editor-title">
+                    <i class="fas fa-envelope"></i> AI Email Writer
+                </div>
+                <div class="editor-close" data-close="email-writer-editor">
+                    <i class="fas fa-times"></i>
+                </div>
+            </div>
+            <div class="editor-body">
+                <div class="input-section">
+                    <h3 class="section-title"><i class="fas fa-pencil-alt"></i> Input Details</h3>
+                    
+                    <div class="option-group">
+                        <label class="option-label">Email Purpose</label>
+                        <select class="option-select">
+                            <option>Business Inquiry</option>
+                            <option>Job Application</option>
+                            <option>Customer Service</option>
+                            <option>Networking</option>
+                            <option>Follow-up</option>
+                            <option>Complaint</option>
+                            <option>Thank You</option>
+                            <option>Other</option>
+                        </select>
+                    </div>
+                    
+                    <div class="option-group">
+                        <label class="option-label">Recipient Type</label>
+                        <select class="option-select">
+                            <option>Colleague</option>
+                            <option>Manager</option>
+                            <option>Client</option>
+                            <option>Potential Employer</option>
+                            <option>Friend</option>
+                            <option>Other</option>
+                        </select>
+                    </div>
+                    
+                    <div class="option-group">
+                        <label class="option-label">Key Points to Include</label>
+                        <textarea class="option-textarea" placeholder="Enter the main points you want to include in your email..."></textarea>
+                    </div>
+                    
+                    <div class="option-group">
+                        <label class="option-label">Desired Length</label>
+                        <select class="option-select">
+                            <option>Short (1-2 paragraphs)</option>
+                            <option>Medium (3-4 paragraphs)</option>
+                            <option>Long (5+ paragraphs)</option>
+                        </select>
+                    </div>
+                    
+                    <div class="option-group">
+                        <label class="option-label">Tone</label>
+                        <div class="tone-selector">
+                            <div class="tone-option active">Professional</div>
+                            <div class="tone-option">Friendly</div>
+                            <div class="tone-option">Formal</div>
+                            <div class="tone-option">Casual</div>
+                            <div class="tone-option">Urgent</div>
+                            <div class="tone-option">Appreciative</div>
+                        </div>
+                    </div>
+                    
+                    <div class="option-group">
+                        <label class="option-label">Language</label>
+                        <div class="language-selector">
+                            <select class="option-select">
+                                <option>English</option>
+                                <option>Spanish</option>
+                                <option>French</option>
+                                <option>German</option>
+                                <option>Chinese</option>
+                                <option>Arabic</option>
+                                <option>Other</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="output-section">
+                    <h3 class="section-title"><i class="fas fa-envelope-open"></i> Generated Email</h3>
+                    
+                    <div class="toolbar">
+                        <div class="toolbar-button"><i class="fas fa-bold"></i></div>
+                        <div class="toolbar-button"><i class="fas fa-italic"></i></div>
+                        <div class="toolbar-button"><i class="fas fa-underline"></i></div>
+                        <div class="toolbar-button"><i class="fas fa-list-ul"></i></div>
+                        <div class="toolbar-button"><i class="fas fa-list-ol"></i></div>
+                        <div class="toolbar-button"><i class="fas fa-link"></i></div>
+                        <div class="toolbar-button"><i class="fas fa-font"></i></div>
+                        <div class="toolbar-button"><i class="fas fa-magic"></i> Auto-Correct</div>
+                    </div>
+                    
+                    <div class="output-area" contenteditable="true">
+                        <p>Dear [Recipient Name],</p>
+                        <p>I hope this email finds you well. I am writing to [purpose of email].</p>
+                        <p>[Main content will be generated here based on your input]</p>
+                        <p>Thank you for your time and consideration.</p>
+                        <p>Best regards,<br>[Your Name]</p>
+                    </div>
+                    
+                    <div class="action-buttons">
+                        <button class="btn"><i class="fas fa-robot"></i> Generate</button>
+                        <button class="btn"><i class="fas fa-copy"></i> Copy</button>
+                        <button class="btn"><i class="fas fa-download"></i> Export</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <h2 class="section-title">Advanced Features</h2>
+        <div class="features">
+            <div class="feature-card">
+                <i class="fas fa-language feature-icon"></i>
+                <h3 class="feature-title">Multi-Language Support</h3>
+                <p class="feature-desc">Generate content in multiple languages with accurate translations and culturally appropriate phrasing.</p>
+            </div>
+            
+            <div class="feature-card">
+                <i class="fas fa-spell-check feature-icon"></i>
+                <h3 class="feature-title">Advanced Auto-Correction</h3>
+                <p class="feature-desc">AI-powered grammar and spelling correction that understands context and improves your writing style.</p>
+            </div>
+            
+            <div class="feature-card">
+                <i class="fas fa-file-export feature-icon"></i>
+                <h3 class="feature-title">Multiple Export Formats</h3>
+                <p class="feature-desc">Export your documents to PDF, DOCX, HTML, or plain text with perfect formatting preserved.</p>
+            </div>
+            
+            <div class="feature-card">
+                <i class="fas fa-cloud feature-icon"></i>
+                <h3 class="feature-title">Cloud Integration</h3>
+                <p class="feature-desc">Save your documents to cloud storage services and access them from any device.</p>
+            </div>
+            
+            <div class="feature-card">
+                <i class="fas fa-users feature-icon"></i>
+                <h3 class="feature-title">Collaboration Tools</h3>
+                <p class="feature-desc">Real-time collaboration features allowing multiple people to work on documents simultaneously.</p>
+            </div>
+            
+            <div class="feature-card">
+                <i class="fas fa-lock feature-icon"></i>
+                <h3 class="feature-title">Secure & Private</h3>
+                <p class="feature-desc">All your documents are encrypted and we never store your personal data without permission.</p>
+            </div>
+        </div>
+        
+        <footer>
+            <p>© 2023 WritePro AI. All rights reserved.</p>
+            <p>This is a frontend demonstration. In a real application, document generation would happen server-side using AI APIs.</p>
+        </footer>
+    </div>
+
+    <script>
+        // Tool selection
+        document.querySelectorAll('[data-tool]').forEach(button => {
+            button.addEventListener('click', function() {
+                const toolId = this.getAttribute('data-tool') + '-editor';
+                document.getElementById(toolId).classList.add('active');
+            });
+        });
+        
+        // Close editor
+        document.querySelectorAll('[data-close]').forEach(button => {
+            button.addEventListener('click', function() {
+                const editorId = this.getAttribute('data-close');
+                document.getElementById(editorId).classList.remove('active');
+            });
+        });
+        
+        // Tone selection
+        document.querySelectorAll('.tone-option').forEach(option => {
+            option.addEventListener('click', function() {
+                // Remove active class from siblings
+                const siblings = this.parentElement.children;
+                for (let sibling of siblings) {
+                    sibling.classList.remove('active');
+                }
+                
+                // Add active class to clicked option
+                this.classList.add('active');
+            });
+        });
+        
+        // Generate button effect
+        document.querySelectorAll('.btn').forEach(button => {
+            button.addEventListener('click', function() {
+                if (this.innerHTML.includes('Generate')) {
+                    const originalText = this.innerHTML;
+                    this.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Generating...';
+                    
+                    // Simulate AI generation
+                    setTimeout(() => {
+                        this.innerHTML = originalText;
+                        
+                        // Fill with sample content
+                        const outputArea = this.closest('.output-section').querySelector('.output-area');
+                        outputArea.innerHTML = `
+                            <p>Dear [Recipient Name],</p>
+                            <p>I hope this email finds you well. I am writing to inquire about the potential collaboration we discussed recently.</p>
+                            <p>Our team has reviewed your proposal and we are impressed with your innovative approach. We believe that a partnership between our companies could yield significant benefits for both parties.</p>
+                            <p>Would you be available for a meeting next week to discuss this further? Please let me know what time would work best for you.</p>
+                            <p>Thank you for your time and consideration.</p>
+                            <p>Best regards,<br>[Your Name]</p>
+                        `;
+                    }, 2000);
+                }
+            });
+        });
+        
+        // Toolbar button effects
+        document.querySelectorAll('.toolbar-button').forEach(button => {
+            button.addEventListener('click', function() {
+                this.classList.toggle('active');
+            });
+        });
+        
+        // Simulate auto-correction
+        document.querySelectorAll('.output-area').forEach(area => {
+            area.addEventListener('blur', function() {
+                // This would be replaced with actual auto-correction logic
+                console.log('Auto-correction would happen here');
+            });
+        });
+    </script>
+</body>
+</html>
